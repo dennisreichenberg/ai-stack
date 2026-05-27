@@ -1,0 +1,45 @@
+# ai-stack default stack definition.
+#
+# This is the bundled fallback. Copy it to ~/.ai-stack/config.yaml (or pass
+# --config) and adapt the commands/ports to your machine. Services start in
+# the order listed below; "down" stops them in reverse order.
+#
+# Per service:
+#   name          short id used on the CLI and in pidfile/log names
+#   command       shell command ai-stack runs to start the service
+#   enabled       skip the service for up/down/status when false
+#   host          host used for the port reachability check (default 127.0.0.1)
+#   port          TCP port checked for "reachable" in status
+#   health_url    optional HTTP endpoint pinged for a quick health signal
+#   cwd           optional working directory for the start command
+#   env           optional extra environment variables (mapping)
+#   start_timeout seconds "up" waits for the port/health to come good
+
+timeout: 5.0
+
+services:
+  - name: ollama
+    command: ollama serve
+    enabled: true
+    port: 11434
+    health_url: http://127.0.0.1:11434/api/tags
+
+  # vLLM's launch command depends on the model + hardware, so it ships
+  # disabled. Set enabled: true and fill in your model once configured.
+  - name: vllm
+    command: vllm serve <your-model> --port 8000
+    enabled: false
+    port: 8000
+    health_url: http://127.0.0.1:8000/health
+
+  - name: ollama-proxy
+    command: ollama-proxy --port 4117
+    enabled: true
+    port: 4117
+    health_url: http://127.0.0.1:4117/health
+
+  - name: n8n
+    command: n8n start
+    enabled: true
+    port: 5678
+    health_url: http://127.0.0.1:5678/healthz
